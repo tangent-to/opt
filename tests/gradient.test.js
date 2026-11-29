@@ -54,6 +54,15 @@ describe('momentumDescent', () => {
     expect(result.converged).toBe(true);
     expect(result.fx).toBeLessThan(1e-10);
   });
+
+  it('takes momentum 0 as plain gradient descent, not as the default 0.9', () => {
+    const options = { grad: rosenbrockGrad, learningRate: 1e-3, maxIter: 50 };
+    const plain = gradientDescent(rosenbrock, [-1.2, 1], options);
+    const none = momentumDescent(rosenbrock, [-1.2, 1], { ...options, momentum: 0 });
+    const heavy = momentumDescent(rosenbrock, [-1.2, 1], options);
+    expect(none.x).toEqual(plain.x);
+    expect(heavy.x).not.toEqual(plain.x);
+  });
 });
 
 describe('rmsprop', () => {

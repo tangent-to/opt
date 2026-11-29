@@ -68,11 +68,11 @@ export function backtrackingLineSearch(evaluate, x, gradient, currentLoss) {
  * @returns {Object} {x, fx, iterations, converged, history}
  */
 function descend(spec, f, x0, options = {}) {
-  const learningRate = options.learningRate || 0.01;
-  const maxIter = options.maxIter || 1000;
-  const tol = options.tol || 1e-6;
-  const verbose = options.verbose || false;
-  const lineSearch = options.lineSearch || false;
+  const learningRate = options.learningRate ?? 0.01;
+  const maxIter = options.maxIter ?? 1000;
+  const tol = options.tol ?? 1e-6;
+  const verbose = options.verbose ?? false;
+  const lineSearch = options.lineSearch ?? false;
 
   const evaluateRaw = makeEvaluator(f, options.grad, options);
   let nfev = 0;
@@ -180,7 +180,7 @@ export function gradientDescent(f, x0, options = {}) {
  * @returns {{x: number[], fx: number, iterations: number, nfev: number, converged: boolean, success: boolean, history: {loss: number[], gradNorm: number[]}}}
  */
 export function momentumDescent(f, x0, options = {}) {
-  const momentum = options.momentum || 0.9;
+  const momentum = options.momentum ?? 0.9;
   return descend(
     {
       step: (x, gradient, state, lr) =>
@@ -212,8 +212,8 @@ export function momentumDescent(f, x0, options = {}) {
  * @returns {{x: number[], fx: number, iterations: number, nfev: number, converged: boolean, success: boolean, history: {loss: number[], gradNorm: number[]}}}
  */
 export function rmsprop(f, x0, options = {}) {
-  const decay = options.decay || 0.9;
-  const epsilon = options.epsilon || 1e-8;
+  const decay = options.decay ?? 0.9;
+  const epsilon = options.epsilon ?? 1e-8;
   return descend(
     {
       step: (x, gradient, state, lr) =>
@@ -246,9 +246,9 @@ export function rmsprop(f, x0, options = {}) {
  * @returns {{x: number[], fx: number, iterations: number, nfev: number, converged: boolean, success: boolean, history: {loss: number[], gradNorm: number[]}}}
  */
 export function adam(f, x0, options = {}) {
-  const beta1 = options.beta1 || 0.9;
-  const beta2 = options.beta2 || 0.999;
-  const epsilon = options.epsilon || 1e-8;
+  const beta1 = options.beta1 ?? 0.9;
+  const beta2 = options.beta2 ?? 0.999;
+  const epsilon = options.epsilon ?? 1e-8;
   return descend(
     {
       step: (x, gradient, state, lr) =>

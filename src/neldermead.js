@@ -40,16 +40,16 @@ import { makeScalarEvaluator } from './evaluate.js';
  */
 export function nelderMead(f, x0, options = {}) {
   const n = x0.length;
-  const maxIter = options.maxIter || n * 200;
-  const fTol = options.fTol || options.tol || 1e-6;
-  const xTol = options.xTol || 1e-5;
-  const nonZeroDelta = options.nonZeroDelta || 1.05;
-  const zeroDelta = options.zeroDelta || 1e-3;
+  const maxIter = options.maxIter ?? n * 200;
+  const fTol = options.fTol ?? options.tol ?? 1e-6;
+  const xTol = options.xTol ?? 1e-5;
+  const nonZeroDelta = options.nonZeroDelta ?? 1.05;
+  const zeroDelta = options.zeroDelta ?? 1e-3;
   const rho = options.rho !== undefined ? options.rho : 1;
   const chi = options.chi !== undefined ? options.chi : 2;
   const psi = options.psi !== undefined ? options.psi : -0.5;
   const sigma = options.sigma !== undefined ? options.sigma : 0.5;
-  const trackHistory = options.history || false;
+  const trackHistory = options.history ?? false;
 
   const evaluateScalar = makeScalarEvaluator(f);
   let fevals = 0;

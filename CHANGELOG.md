@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Bounded minimization applies the chain rule to objectives returning
   `{ value, gradient }`, including compiled Grad objectives.
+- An option set to 0 is used, not replaced by its default: `momentum: 0`,
+  `beta1: 0`, `decay: 0`, `tol: 0` and the like in the minimizers and the
+  optimizer classes.
 
 ### Added
 - **Update rules as steps.** `gradientStep`, `momentumStep`, `rmspropStep`

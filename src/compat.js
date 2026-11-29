@@ -21,10 +21,10 @@ class Optimizer {
    * @param {boolean} [options.verbose=false] - Log progress every 100 iterations
    */
   constructor(options = {}) {
-    this.learningRate = options.learningRate || 0.01;
-    this.maxIter = options.maxIter || 1000;
-    this.tol = options.tol || 1e-6;
-    this.verbose = options.verbose || false;
+    this.learningRate = options.learningRate ?? 0.01;
+    this.maxIter = options.maxIter ?? 1000;
+    this.tol = options.tol ?? 1e-6;
+    this.verbose = options.verbose ?? false;
   }
 
   /**
@@ -41,8 +41,8 @@ class Optimizer {
   _options(options) {
     return {
       learningRate: this.learningRate,
-      maxIter: options.maxIter || this.maxIter,
-      tol: options.tol || this.tol,
+      maxIter: options.maxIter ?? this.maxIter,
+      tol: options.tol ?? this.tol,
       verbose: this.verbose,
     };
   }
@@ -66,9 +66,9 @@ export class GradientDescent extends Optimizer {
    */
   constructor(options = {}) {
     super(options);
-    this.stochastic = options.stochastic || false;
-    this.batchSize = options.batchSize || 32;
-    this.lineSearch = options.lineSearch || false;
+    this.stochastic = options.stochastic ?? false;
+    this.batchSize = options.batchSize ?? 32;
+    this.lineSearch = options.lineSearch ?? false;
   }
 
   /**
@@ -106,7 +106,7 @@ export class MomentumOptimizer extends Optimizer {
    */
   constructor(options = {}) {
     super(options);
-    this.momentum = options.momentum || 0.9;
+    this.momentum = options.momentum ?? 0.9;
   }
 
   /**
@@ -145,8 +145,8 @@ export class RMSProp extends Optimizer {
    */
   constructor(options = {}) {
     super(options);
-    this.decay = options.decay || 0.9;
-    this.epsilon = options.epsilon || 1e-8;
+    this.decay = options.decay ?? 0.9;
+    this.epsilon = options.epsilon ?? 1e-8;
   }
 
   /**
@@ -187,9 +187,9 @@ export class AdamOptimizer extends Optimizer {
    */
   constructor(options = {}) {
     super(options);
-    this.beta1 = options.beta1 || 0.9;
-    this.beta2 = options.beta2 || 0.999;
-    this.epsilon = options.epsilon || 1e-8;
+    this.beta1 = options.beta1 ?? 0.9;
+    this.beta2 = options.beta2 ?? 0.999;
+    this.epsilon = options.epsilon ?? 1e-8;
   }
 
   /**

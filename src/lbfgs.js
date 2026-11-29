@@ -44,11 +44,11 @@ function norm2(a) {
  */
 export function lbfgs(f, x0, options = {}) {
   const n = x0.length;
-  const m = options.memory || 10;
-  const maxIter = options.maxIter || 1000;
-  const tol = options.tol || 1e-6;
+  const m = options.memory ?? 10;
+  const maxIter = options.maxIter ?? 1000;
+  const tol = options.tol ?? 1e-6;
   const fTol = options.fTol !== undefined ? options.fTol : 1e-12;
-  const verbose = options.verbose || false;
+  const verbose = options.verbose ?? false;
 
   const evaluate = makeEvaluator(f, options.grad, options);
   let fevals = 0;
