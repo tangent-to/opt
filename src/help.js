@@ -43,6 +43,11 @@ export function lookup(text, name) {
   const k = key.toLowerCase();
   const named = entries.filter((e) => e.name.toLowerCase() === k || e.name.toLowerCase().endsWith(`.${k}`));
   if (named.length) return named.map((e) => e.body).join('\n\n');
+  // A method: the classes that declare it.
+  const method = new RegExp(`\\n\\s+(?:static\\s+|async\\s+|get\\s+)*${key.replace(/[^\w$]/g, '')}\\s*[(<]`);
+  const owners = key.match(/^[\w$]+$/) ? entries.filter((e) => method.test(e.body)) : [];
+  if (owners.length && owners.length <= 3) return owners.map((e) => e.body).join('\n\n');
+  if (owners.length) return `"${name}" is a method of ${owners.map((e) => e.name).join(', ')}: help('one of them').`;
   const close = entries.filter((e) => e.name.toLowerCase().includes(k)).map((e) => e.name);
   return `${PACKAGE} exports nothing named "${name}".`
     + (close.length ? ` Close: ${close.join(', ')}.` : ' help() lists every export.');

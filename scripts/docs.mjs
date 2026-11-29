@@ -21,7 +21,8 @@ const base = {
   skipLibCheck: true,
 };
 
-// Declarations, from the JSDoc. `@internal` keeps a declaration out.
+// Declarations, from the JSDoc. `@internal` keeps an export out of llms.txt
+// and help() (TypeScript's stripInternal only works on TypeScript sources).
 rmSync(typesDir, { recursive: true, force: true });
 const program = ts.createProgram([resolve('src/index.js')], {
   ...base,
@@ -119,6 +120,7 @@ function walk(moduleSymbol, prefix) {
     const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
     const decls = (symbol.declarations ?? []).filter(own);
     const name = prefix + exported.name;
+    if (symbol.getJsDocTags(checker).some((t) => t.name === 'internal')) continue;
     if (!decls.length) continue; // another package's module, documented there
     if (decls.some(ts.isSourceFile)) {
       walk(symbol, `${name}.`);
