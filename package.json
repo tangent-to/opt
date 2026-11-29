@@ -1,6 +1,6 @@
 {
   "name": "@tangent.to/opt",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Numerical optimization for JavaScript (ESM): L-BFGS, Nelder-Mead, gradient descent and Adam with box bounds; scalar minimization and root-finding; least squares and curve fitting",
   "type": "module",
   "main": "./dist/index.js",
