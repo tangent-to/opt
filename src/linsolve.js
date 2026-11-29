@@ -1,4 +1,4 @@
-/**
+/*
  * Dense linear-system solver.
  *
  * Gaussian elimination with scaled partial pivoting for the small n-by-n
@@ -7,7 +7,7 @@
  */
 
 /**
- * Solve the linear system A x = b.
+ * Solve the linear system A x = b by Gaussian elimination with scaled partial pivoting.
  *
  * @param {Array<Array<number>>} A - n-by-n coefficient matrix (not mutated)
  * @param {Array<number>} b - Right-hand side of length n (not mutated)

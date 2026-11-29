@@ -21,11 +21,15 @@ function gradNorm(gradient) {
 }
 
 /**
- * Backtracking line search satisfying the Armijo condition.
+ * Find a step size along the negative gradient by backtracking until the Armijo condition holds.
  *
- * @param {Function} evaluate - (x) => {loss, gradient}
- * @param {Array<number>} x - Current point
- * @param {Array<number>} gradient - Gradient at x
+ * Starts at step 1 and multiplies it by 0.8 until
+ * `f(x - t * g) <= f(x) - 0.3 * t * |g|^2`, trying 20 steps; returns 0.8^20
+ * if none passes.
+ *
+ * @param {(x: number[]) => {loss: number}} evaluate - Objective, as `{loss}`
+ * @param {number[]} x - Current point
+ * @param {ArrayLike<number>} gradient - Gradient at x
  * @param {number} currentLoss - Loss at x
  * @returns {number} Step size
  */
@@ -126,12 +130,24 @@ function descend(spec, f, x0, options = {}) {
 }
 
 /**
- * Plain gradient descent, with optional backtracking line search.
+ * Minimize a function by plain gradient descent, with optional backtracking line search.
  *
- * @param {Function} f - Objective: (x) => number or (x) => {loss, gradient}
- * @param {Array<number>} x0 - Initial parameters
- * @param {Object} [options] - {grad, learningRate, maxIter, tol, lineSearch, verbose}
- * @returns {Object} {x, fx, iterations, converged, history}
+ * @param {(x: number[]) => number | {loss: number, gradient: number[]|Float64Array} | {value: number, gradient: number[]|Float64Array}} f
+ *   - Objective: a number, or with its gradient as `{loss, gradient}` or
+ *   `{value, gradient}`
+ * @param {number[]} x0 - Initial parameters
+ * @param {Object} [options]
+ * @param {(x: number[]) => number[]} [options.grad] - Gradient when `f` returns
+ *   a number; central differences otherwise
+ * @param {number} [options.learningRate=0.01] - Step size
+ * @param {number} [options.maxIter=1000] - Maximum iterations
+ * @param {number} [options.tol=1e-6] - Convergence tolerance on the gradient norm
+ * @param {boolean} [options.lineSearch=false] - Backtracking (Armijo) line search
+ *   in place of the fixed learning rate
+ * @param {number} [options.h=1e-6] - Finite-difference step, without a gradient
+ * @param {boolean} [options.verbose=false] - Log progress every 100 iterations
+ * @returns {{x: number[], fx: number, iterations: number, nfev: number, converged: boolean, success: boolean, history: {loss: number[], gradNorm: number[], learningRate: number[]}}}
+ *   `history.learningRate` holds the step size used at each iteration
  */
 export function gradientDescent(f, x0, options = {}) {
   return descend(
@@ -146,12 +162,22 @@ export function gradientDescent(f, x0, options = {}) {
 }
 
 /**
- * Gradient descent with momentum.
+ * Minimize a function by gradient descent with momentum.
  *
- * @param {Function} f - Objective
- * @param {Array<number>} x0 - Initial parameters
- * @param {Object} [options] - {grad, learningRate, maxIter, tol, momentum, verbose}
- * @returns {Object} {x, fx, iterations, converged, history}
+ * @param {(x: number[]) => number | {loss: number, gradient: number[]|Float64Array} | {value: number, gradient: number[]|Float64Array}} f
+ *   - Objective: a number, or with its gradient as `{loss, gradient}` or
+ *   `{value, gradient}`
+ * @param {number[]} x0 - Initial parameters
+ * @param {Object} [options]
+ * @param {(x: number[]) => number[]} [options.grad] - Gradient when `f` returns
+ *   a number; central differences otherwise
+ * @param {number} [options.learningRate=0.01] - Step size
+ * @param {number} [options.maxIter=1000] - Maximum iterations
+ * @param {number} [options.tol=1e-6] - Convergence tolerance on the gradient norm
+ * @param {number} [options.momentum=0.9] - Momentum coefficient
+ * @param {number} [options.h=1e-6] - Finite-difference step, without a gradient
+ * @param {boolean} [options.verbose=false] - Log progress every 100 iterations
+ * @returns {{x: number[], fx: number, iterations: number, nfev: number, converged: boolean, success: boolean, history: {loss: number[], gradNorm: number[]}}}
  */
 export function momentumDescent(f, x0, options = {}) {
   const momentum = options.momentum || 0.9;
@@ -167,12 +193,23 @@ export function momentumDescent(f, x0, options = {}) {
 }
 
 /**
- * RMSProp.
+ * Minimize a function with RMSProp.
  *
- * @param {Function} f - Objective
- * @param {Array<number>} x0 - Initial parameters
- * @param {Object} [options] - {grad, learningRate, maxIter, tol, decay, epsilon, verbose}
- * @returns {Object} {x, fx, iterations, converged, history}
+ * @param {(x: number[]) => number | {loss: number, gradient: number[]|Float64Array} | {value: number, gradient: number[]|Float64Array}} f
+ *   - Objective: a number, or with its gradient as `{loss, gradient}` or
+ *   `{value, gradient}`
+ * @param {number[]} x0 - Initial parameters
+ * @param {Object} [options]
+ * @param {(x: number[]) => number[]} [options.grad] - Gradient when `f` returns
+ *   a number; central differences otherwise
+ * @param {number} [options.learningRate=0.01] - Step size
+ * @param {number} [options.maxIter=1000] - Maximum iterations
+ * @param {number} [options.tol=1e-6] - Convergence tolerance on the gradient norm
+ * @param {number} [options.decay=0.9] - Decay of the running mean of squared gradients
+ * @param {number} [options.epsilon=1e-8] - Added to the denominator
+ * @param {number} [options.h=1e-6] - Finite-difference step, without a gradient
+ * @param {boolean} [options.verbose=false] - Log progress every 100 iterations
+ * @returns {{x: number[], fx: number, iterations: number, nfev: number, converged: boolean, success: boolean, history: {loss: number[], gradNorm: number[]}}}
  */
 export function rmsprop(f, x0, options = {}) {
   const decay = options.decay || 0.9;
@@ -189,12 +226,24 @@ export function rmsprop(f, x0, options = {}) {
 }
 
 /**
- * Adam (adaptive moment estimation).
+ * Minimize a function with Adam (adaptive moment estimation).
  *
- * @param {Function} f - Objective
- * @param {Array<number>} x0 - Initial parameters
- * @param {Object} [options] - {grad, learningRate, maxIter, tol, beta1, beta2, epsilon, verbose}
- * @returns {Object} {x, fx, iterations, converged, history}
+ * @param {(x: number[]) => number | {loss: number, gradient: number[]|Float64Array} | {value: number, gradient: number[]|Float64Array}} f
+ *   - Objective: a number, or with its gradient as `{loss, gradient}` or
+ *   `{value, gradient}`
+ * @param {number[]} x0 - Initial parameters
+ * @param {Object} [options]
+ * @param {(x: number[]) => number[]} [options.grad] - Gradient when `f` returns
+ *   a number; central differences otherwise
+ * @param {number} [options.learningRate=0.01] - Step size
+ * @param {number} [options.maxIter=1000] - Maximum iterations
+ * @param {number} [options.tol=1e-6] - Convergence tolerance on the gradient norm
+ * @param {number} [options.beta1=0.9] - First-moment decay
+ * @param {number} [options.beta2=0.999] - Second-moment decay
+ * @param {number} [options.epsilon=1e-8] - Added to the denominator
+ * @param {number} [options.h=1e-6] - Finite-difference step, without a gradient
+ * @param {boolean} [options.verbose=false] - Log progress every 100 iterations
+ * @returns {{x: number[], fx: number, iterations: number, nfev: number, converged: boolean, success: boolean, history: {loss: number[], gradNorm: number[]}}}
  */
 export function adam(f, x0, options = {}) {
   const beta1 = options.beta1 || 0.9;

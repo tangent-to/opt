@@ -38,20 +38,22 @@ function interpolate(a, fa, da, b, fb, db) {
 }
 
 /**
- * Strong Wolfe line search along direction p from x.
+ * Find a step along direction p from x that satisfies the strong Wolfe conditions.
  *
- * @param {Function} evaluate - (x) => {loss, gradient}
- * @param {Array<number>} x - Starting point
- * @param {Array<number>|Float64Array} p - Descent direction (g0'p must be < 0)
+ * @param {(x: number[]) => {loss: number, gradient: ArrayLike<number>}} evaluate - Objective and gradient
+ * @param {number[]} x - Starting point
+ * @param {number[]|Float64Array} p - Descent direction (g0'p must be < 0)
  * @param {number} f0 - f(x)
- * @param {Array<number>} g0 - gradient at x
+ * @param {ArrayLike<number>} g0 - gradient at x
  * @param {Object} [options]
  * @param {number} [options.t0=1] - Initial step
  * @param {number} [options.c1=1e-4] - Sufficient-decrease constant
  * @param {number} [options.c2=0.9] - Curvature constant
  * @param {number} [options.maxIter=25] - Bracketing iterations
  * @param {number} [options.tMax=1e10] - Maximum step
- * @returns {Object} {success, t, fx, gradient, xNew, fevals}
+ * @returns {{success: boolean, t: number, fx: number, gradient: ArrayLike<number>, xNew: number[], fevals: number}}
+ *   The step `t`, and f and its gradient at `xNew = x + t * p`; on failure,
+ *   `t = 0` and the starting values
  */
 export function strongWolfeLineSearch(evaluate, x, p, f0, g0, options = {}) {
   const c1 = options.c1 !== undefined ? options.c1 : 1e-4;

@@ -27,6 +27,9 @@ export {
   RMSProp,
 } from './compat.js';
 
+export { help } from './help.js';
+export { version } from './version.js';
+
 import { methods, minimize } from './minimize.js';
 import { nelderMead } from './neldermead.js';
 import { lbfgs } from './lbfgs.js';
@@ -44,7 +47,12 @@ import {
   RMSProp,
 } from './compat.js';
 
+import { help } from './help.js';
+import { version } from './version.js';
+
 export default {
+  help,
+  version,
   minimize,
   methods,
   nelderMead,

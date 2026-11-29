@@ -324,14 +324,19 @@ function goldenMinimize(fn, xa, xb, xc, fxb, xTol, maxIter) {
 /**
  * Minimize a univariate function.
  *
- * @param {Function} f - Objective: (x: number) => number
+ * @param {(x: number) => number} f - Objective
  * @param {Object} [options]
- * @param {string} [options.method='brent'] - 'brent' or 'golden'
- * @param {Array<number>} [options.bracket=[0, 1]] - [a, b] to auto-bracket
- *   from, or a full bracketing triple [a, b, c] with f(b) <= f(a), f(b) <= f(c)
+ * @param {'brent'|'golden'} [options.method='brent'] - Brent's method or
+ *   golden-section search; case-insensitive
+ * @param {number[]} [options.bracket=[0, 1]] - [a, b] to auto-bracket
+ *   from (downhill), or a full bracketing triple [a, b, c] with f(b) <= f(a), f(b) <= f(c)
  * @param {number} [options.xTol=1e-8] - Relative tolerance on x
  * @param {number} [options.maxIter=500] - Maximum iterations
- * @returns {Object} {x, fx, iterations, fevals, converged}
+ * @returns {{x: number, fx: number, iterations: number, nfev: number, fevals: number, converged: boolean, success: boolean}}
+ *   `fevals` is a deprecated alias of `nfev`; `success` equals `converged`
+ * @throws {Error} if no minimum can be bracketed (f monotonic or unbounded below)
+ * @example
+ * minimizeScalar(Math.cos, { bracket: [2, 4] }).x; // 3.14159265441603
  */
 export function minimizeScalar(f, options = {}) {
   if (typeof f !== 'function') {
@@ -552,15 +557,20 @@ function bisectRoot(fn, a0, b0, fa0, xTol, rTol, maxIter) {
 /**
  * Find a root of a univariate function inside a sign-changing bracket.
  *
- * @param {Function} f - Function: (x: number) => number
- * @param {Object} [options]
- * @param {string} [options.method='brent'] - 'brent' or 'bisect'
- * @param {Array<number>} options.bracket - [a, b] with f(a) and f(b) of
- *   opposite signs (required)
+ * @param {(x: number) => number} f - Function
+ * @param {Object} options
+ * @param {number[]} options.bracket - [a, b] with f(a) and f(b) of opposite
+ *   signs (required)
+ * @param {'brent'|'bisect'} [options.method='brent'] - Brent-Dekker or
+ *   bisection; case-insensitive
  * @param {number} [options.xTol=1e-12] - Absolute tolerance on x
  * @param {number} [options.rTol=4 * Number.EPSILON] - Relative tolerance on x
  * @param {number} [options.maxIter=100] - Maximum iterations
- * @returns {Object} {x, fx, iterations, fevals, converged}
+ * @returns {{x: number, fx: number, iterations: number, nfev: number, fevals: number, converged: boolean, success: boolean}}
+ *   `fevals` is a deprecated alias of `nfev`; `success` equals `converged`
+ * @throws {Error} if f(a) and f(b) have the same sign, or f is not finite
+ * @example
+ * rootScalar(Math.cos, { bracket: [1, 2] }).x; // 1.5707963267948966
  */
 export function rootScalar(f, options = {}) {
   if (typeof f !== 'function') {

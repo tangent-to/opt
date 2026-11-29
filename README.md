@@ -21,6 +21,9 @@ npm install @tangent.to/opt     # npm
 deno add jsr:@tangent/opt       # Deno / JSR
 ```
 
+Types ship with the package. In a notebook, `await help('minimize')` returns
+an export's documentation; `llms-full.txt` in the package holds all of it.
+
 ## Usage
 
 ```javascript

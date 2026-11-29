@@ -23,12 +23,20 @@ const UPPER = 2;
 const BOTH = 3;
 
 /**
- * Build a bounds transform, or return null when every parameter is free.
+ * Build the transform between bounded parameters and unbounded internal ones, or null when every parameter is free.
  *
- * @param {Array<Array<number|null>>} bounds - Per-parameter [lo, hi];
- *   null/undefined/±Infinity mean unbounded on that side
+ * Both bounds: `ext = lo + (hi - lo) * (sin(int) + 1) / 2`; lower only:
+ * `ext = lo - 1 + sqrt(int^2 + 1)`; upper only: `ext = hi + 1 - sqrt(int^2 + 1)`.
+ * This is MINUIT's transform; `minimize`, `leastSquares` and `curveFit` use
+ * it for their `bounds`.
+ *
+ * @param {Array<[number|null|undefined, number|null|undefined]|null|undefined>} bounds - Per-parameter
+ *   [lo, hi]; null/undefined/±Infinity mean unbounded on that side
  * @param {number} n - Number of parameters
- * @returns {Object|null} {toInternal, toExternal, dExtDInt, clamp}
+ * @returns {{toInternal: (xExt: number[]) => number[], toExternal: (xInt: number[]) => number[], dExtDInt: (xInt: number[]) => number[], clamp: (xExt: number[]) => number[]}|null}
+ *   `toInternal` first clamps a point on or past a bound to just inside it;
+ *   `dExtDInt` is d ext_i / d int_i at an internal point
+ * @throws {Error} if `bounds.length !== n` or a lower bound is not below its upper
  */
 export function makeBoundsTransform(bounds, n) {
   if (!Array.isArray(bounds) || bounds.length !== n) {

@@ -17,8 +17,8 @@ triggered by a version tag. Both registries get a provenance attestation.
 ## Cutting a release
 
 `package.json` is the single source of truth for the version; `npm version`
-bumps it and the `version` script syncs `deno.json`, so both land in one commit
-and tag.
+bumps it and the `version` script syncs `deno.json` and `src/version.js`, so
+all three land in one commit and tag.
 
 ```bash
 npm version patch   # or: minor | major | 1.2.3
@@ -31,9 +31,9 @@ failed JSR half can be re-run without a version collision.
 
 ## Notes
 
-- Version lives in exactly two files, kept in lockstep: `package.json` (source of
-  truth) and `deno.json` (synced by `scripts/sync-version.mjs`). There is no
-  `jsr.json`; `deno publish` reads `deno.json`.
+- Version lives in three files, kept in lockstep: `package.json` (source of
+  truth), `deno.json` and `src/version.js` (both written by
+  `scripts/sync-version.mjs`). There is no `jsr.json`; `deno publish` reads `deno.json`.
 - To dry-run JSR locally: `npm run jsr:publish:dry-run`.
 - The JSR job disables Deno's 24-hour dependency cooldown (`deno cache
   --minimum-dependency-age=0`) so a package can be released the same day as an

@@ -1,15 +1,17 @@
-/**
+/*
  * Numerical differentiation utilities
  */
 
 /**
  * Approximate the gradient of a scalar function by central finite differences.
  *
- * @param {Function} f - Scalar function (x: Array<number>) => number
- * @param {Array<number>} x - Point at which to evaluate the gradient
+ * @param {(x: number[]) => number} f - Scalar function
+ * @param {number[]} x - Point at which to evaluate the gradient
  * @param {Object} [options]
- * @param {number} [options.h=1e-6] - Step size
- * @returns {Array<number>} Gradient approximation
+ * @param {number} [options.h=1e-6] - Absolute step size
+ * @returns {number[]} Gradient approximation
+ * @example
+ * numericalGradient(([a, b]) => a * a + 3 * b, [1, 2]); // ≈ [2, 3]
  */
 export function numericalGradient(f, x, options = {}) {
   const h = options.h || 1e-6;
@@ -30,14 +32,15 @@ export function numericalGradient(f, x, options = {}) {
 }
 
 /**
- * Central finite-difference Jacobian of a vector-valued function.
+ * Approximate the Jacobian of a vector-valued function by central finite differences.
+ *
  * Per-component step h_j = step * max(1, |x_j|).
  *
- * @param {Function} f - (x: Array<number>) => Array<number> of length m
- * @param {Array<number>} x - Point of length n
+ * @param {(x: number[]) => ArrayLike<number>} f - Function returning m values
+ * @param {number[]} x - Point of length n
  * @param {Object} [options]
  * @param {number} [options.step=1e-6] - Relative step size
- * @returns {Array<Array<number>>} m-by-n Jacobian
+ * @returns {number[][]} m-by-n Jacobian, `J[i][j] = d f_i / d x_j`
  */
 export function numericalJacobian(f, x, options = {}) {
   const step = options.step || 1e-6;
@@ -67,13 +70,15 @@ export function numericalJacobian(f, x, options = {}) {
 }
 
 /**
- * Central finite-difference Hessian of a scalar function.
+ * Approximate the Hessian of a scalar function by central finite differences.
  *
- * @param {Function} f - (x: Array<number>) => number
- * @param {Array<number>} x - Point of length n
+ * Per-component step h_j = step * max(1, |x_j|).
+ *
+ * @param {(x: number[]) => number} f - Scalar function
+ * @param {number[]} x - Point of length n
  * @param {Object} [options]
  * @param {number} [options.step=1e-4] - Relative step size
- * @returns {Array<Array<number>>} n-by-n symmetric Hessian
+ * @returns {number[][]} n-by-n symmetric Hessian
  */
 export function numericalHessian(f, x, options = {}) {
   const h = options.step || 1e-4;

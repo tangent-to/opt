@@ -6,8 +6,10 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "browser": "./dist/index.js",
+  "types": "./types/index.d.ts",
   "exports": {
     ".": {
+      "types": "./types/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     }
@@ -17,10 +19,13 @@
     "dist",
     "README.md",
     "LICENSE",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "types",
+    "llms.txt",
+    "llms-full.txt"
   ],
   "scripts": {
-    "prepare": "npm run build:browser",
+    "prepare": "npm run build:browser && npm run build:docs",
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest --coverage",
@@ -32,7 +37,8 @@
     "deno:lint": "deno lint src/",
     "deno:fmt": "deno fmt src/",
     "deno:check": "deno check src/index.js",
-    "version": "node scripts/sync-version.mjs && git add deno.json"
+    "version": "node scripts/sync-version.mjs && git add deno.json src/version.js",
+    "build:docs": "node scripts/docs.mjs"
   },
   "keywords": [
     "optimization",
@@ -56,6 +62,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.25.11",
+    "typescript": "^6.0.3",
     "vitest": "^1.6.0"
   }
 }

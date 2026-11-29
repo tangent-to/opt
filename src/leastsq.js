@@ -139,13 +139,13 @@ function normalEquations(J, r, w = null) {
 }
 
 /**
- * Minimize 0.5 * sum(r(p)^2) with Levenberg-Marquardt.
+ * Minimize a sum of squared residuals, 0.5 * sum(r(p)^2), with Levenberg-Marquardt.
  *
  * @param {Object} spec
- * @param {Function} spec.residuals - (p) => Array<number> of length m
- * @param {Array<number>} spec.x0 - Initial parameters of length n
- * @param {Function} [spec.jacobian] - (p) => m-by-n Array<Array<number>>;
- *   central finite differences on the residuals otherwise
+ * @param {(p: number[]) => number[]} spec.residuals - Residual vector, length m
+ * @param {number[]} spec.x0 - Initial parameters of length n
+ * @param {(p: number[]) => number[][]} [spec.jacobian] - m-by-n Jacobian of
+ *   the residuals; central finite differences otherwise
  * @param {number} [spec.maxIter=200] - Maximum accepted iterations
  * @param {number} [spec.fTol=1e-10] - Relative cost reduction on an accepted step
  * @param {number} [spec.xTol=1e-10] - Max relative step component on an accepted step
@@ -153,14 +153,23 @@ function normalEquations(J, r, w = null) {
  * @param {number} [spec.lambda0=1e-3] - Initial damping
  * @param {number} [spec.lambdaUp=10] - Damping increase factor on rejection
  * @param {number} [spec.lambdaDown=10] - Damping decrease factor on acceptance
- * @param {string} [spec.loss='linear'] - 'linear' | 'huber' | 'soft_l1' | 'cauchy';
- *   robust losses down-weight outliers (IRLS, scipy least_squares semantics)
+ * @param {'linear'|'huber'|'soft_l1'|'cauchy'} [spec.loss='linear'] - Robust
+ *   losses down-weight outliers (IRLS, scipy least_squares semantics)
  * @param {number} [spec.fScale=1] - Residual scale at which the robust losses
  *   start to flatten (scipy's f_scale)
- * @param {Array<Array<number|null>>} [spec.bounds] - Per-parameter [lo, hi] box
- *   bounds (MINUIT transform; null/±Infinity for unbounded sides)
+ * @param {Array<[number|null, number|null]|null>} [spec.bounds] - Per-parameter
+ *   [lo, hi] box bounds (MINUIT transform; null/±Infinity for unbounded sides)
  * @param {boolean} [spec.history=false] - Record {cost, lambda} per accepted iteration
- * @returns {Object} {x, fx, residuals, iterations, fevals, converged, history?}
+ * @returns {{x: number[], fx: number, residuals: number[], iterations: number, fevals: number, converged: boolean, bounded?: boolean, history?: Array<{cost: number, lambda: number}>}}
+ *   `fx` is the cost, 0.5 * sum(r^2) (with a robust loss, 0.5 * fScale^2 *
+ *   sum(rho)); `residuals` are at `x`; `bounded` is set with `bounds`
+ * @example
+ * const r = leastSquares({
+ *   residuals: ([a, b]) => [10 * (b - a * a), 1 - a],
+ *   x0: [-1.2, 1],
+ * });
+ * r.x;  // ≈ [1, 1]
+ * r.fx; // ≈ 0
  */
 export function leastSquares(spec = {}) {
   const {
@@ -327,16 +336,44 @@ export function leastSquares(spec = {}) {
 }
 
 /**
- * Fit a scalar model to (x, y) data, scipy.optimize.curve_fit style.
+ * Fit a model to (x, y) data by least squares, scipy.optimize.curve_fit style.
+ *
+ * The residuals are `y[i] - model(x[i], params)`; the keys after `p0` go to
+ * `leastSquares`. `cov` is `inv(J^T J) * s^2` with `s^2 = 2 * fx / (m - n)`;
+ * it and `stdErr` are NaN with a robust loss, with no more data than
+ * parameters, or when `J^T J` is singular.
  *
  * @param {Object} spec
- * @param {Function} spec.model - (x, params) => number for a scalar datum x
- * @param {Array<number>} spec.x - Independent data
- * @param {Array<number>} spec.y - Dependent data, same length as x
- * @param {Array<number>} spec.p0 - Initial parameters
- * @param {...*} [spec.options] - Remaining keys are passed to leastSquares
- *   (jacobian, maxIter, fTol, xTol, gTol, lambda0, lambdaUp, lambdaDown, history)
- * @returns {Object} {params, cov, stdErr, fx, iterations, converged}
+ * @param {(x: any, params: number[]) => number} spec.model - Prediction for
+ *   one datum `x[i]`
+ * @param {any[]} spec.x - Independent data, one entry per observation (numbers,
+ *   or arrays for several variables)
+ * @param {number[]} spec.y - Dependent data, same length as x
+ * @param {number[]} spec.p0 - Initial parameters
+ * @param {Array<[number|null, number|null]|null>} [spec.bounds] - Per-parameter
+ *   [lo, hi] box bounds, null/±Infinity for an open side
+ * @param {(p: number[]) => number[][]} [spec.jacobian] - m-by-n Jacobian of
+ *   the residuals, which is minus the model's; finite differences otherwise
+ * @param {'linear'|'huber'|'soft_l1'|'cauchy'} [spec.loss='linear'] - Robust loss
+ * @param {number} [spec.fScale=1] - Residual scale for the robust losses
+ * @param {number} [spec.maxIter=200] - Maximum accepted iterations
+ * @param {number} [spec.fTol=1e-10] - Relative cost reduction on an accepted step
+ * @param {number} [spec.xTol=1e-10] - Max relative step component on an accepted step
+ * @param {number} [spec.gTol=1e-10] - Inf-norm of the gradient J^T r
+ * @param {number} [spec.lambda0=1e-3] - Initial damping
+ * @param {number} [spec.lambdaUp=10] - Damping increase factor on rejection
+ * @param {number} [spec.lambdaDown=10] - Damping decrease factor on acceptance
+ * @returns {{params: number[], cov: number[][], stdErr: number[], fx: number, iterations: number, converged: boolean}}
+ *   `fx` is the cost, 0.5 * sum of squared residuals (with a robust loss,
+ *   the robust cost)
+ * @example
+ * const { params, stdErr } = curveFit({
+ *   model: (t, [a, b, c]) => a * Math.exp(-b * t) + c,
+ *   x: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4],
+ *   y: [3.02, 1.80, 1.17, 0.85, 0.66, 0.59, 0.55, 0.52, 0.51],
+ *   p0: [1, 1, 0],
+ * });
+ * // params ≈ [2.524, 1.322, 0.496], stdErr ≈ [0.0078, 0.0100, 0.0043]
  */
 export function curveFit(spec = {}) {
   const { model, x, y, p0, ...options } = spec;

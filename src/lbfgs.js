@@ -23,18 +23,24 @@ function norm2(a) {
 /**
  * Minimize a function with L-BFGS.
  *
- * @param {Function} f - Objective: (x) => number or (x) => {loss, gradient}
- * @param {Array<number>} x0 - Initial parameters
+ * @param {(x: number[]) => number | {loss: number, gradient: number[]|Float64Array} | {value: number, gradient: number[]|Float64Array}} f
+ *   - Objective: a number, or with its gradient as `{loss, gradient}` or
+ *   `{value, gradient}`
+ * @param {number[]} x0 - Initial parameters
  * @param {Object} [options]
- * @param {Function} [options.grad] - Gradient: (x) => Array<number> (finite differences otherwise)
+ * @param {(x: number[]) => number[]} [options.grad] - Gradient when `f` returns
+ *   a number; central differences otherwise
  * @param {number} [options.memory=10] - Number of curvature pairs kept
  * @param {number} [options.maxIter=1000] - Maximum iterations
  * @param {number} [options.tol=1e-6] - Convergence tolerance on the gradient norm
  * @param {number} [options.fTol=1e-12] - Relative function-decrease tolerance
  * @param {number} [options.c1=1e-4] - Line search sufficient-decrease constant
  * @param {number} [options.c2=0.9] - Line search curvature constant
- * @param {boolean} [options.verbose=false]
- * @returns {Object} {x, fx, iterations, fevals, converged, history}
+ * @param {number} [options.h=1e-6] - Finite-difference step, without a gradient
+ * @param {boolean} [options.verbose=false] - Log progress every 10 iterations
+ * @returns {{x: number[], fx: number, iterations: number, nfev: number, fevals: number, converged: boolean, success: boolean, history: {loss: number[], gradNorm: number[]}}}
+ *   `converged` is false if the line search fails; `fevals` is a deprecated
+ *   alias of `nfev`; `success` equals `converged`
  */
 export function lbfgs(f, x0, options = {}) {
   const n = x0.length;

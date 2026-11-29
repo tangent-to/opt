@@ -1,4 +1,4 @@
-/**
+/*
  * Update rules, one step at a time.
  *
  * The drivers in gradient.js run a whole minimization: they own the loop,
@@ -19,16 +19,17 @@
  * state per tensor.
  */
 
-/** @typedef {{ learningRate?: number }} StepOptions */
-
 /**
- * Plain gradient descent: `x -= lr · g`. Stateless; returns `null` so it has
- * the signature of the others.
+ * Take one plain gradient-descent step in place: `x -= lr · g`.
+ *
+ * Stateless; returns `null` so it has the signature of the other steps,
+ * `state = step(x, gradient, state, options)`.
  *
  * @param {number[]|Float64Array} x - moved in place
- * @param {number[]|Float64Array} gradient
- * @param {null} [_state]
- * @param {StepOptions} [options]
+ * @param {ArrayLike<number>} gradient - same length as x
+ * @param {null} [_state] - unused
+ * @param {Object} [options] - read on every call
+ * @param {number} [options.learningRate=0.01] - Step size
  * @returns {null}
  */
 export function gradientStep(x, gradient, _state = null, options = {}) {
@@ -38,13 +39,16 @@ export function gradientStep(x, gradient, _state = null, options = {}) {
 }
 
 /**
- * Gradient descent with momentum: `v = μ v + lr · g; x -= v`.
+ * Take one gradient-descent-with-momentum step in place: `v = μ v + lr · g; x -= v`.
  *
  * @param {number[]|Float64Array} x - moved in place
- * @param {number[]|Float64Array} gradient
- * @param {{ velocity: Float64Array }|null} [state]
- * @param {StepOptions & { momentum?: number }} [options]
- * @returns {{ velocity: Float64Array }}
+ * @param {ArrayLike<number>} gradient - same length as x
+ * @param {{ velocity: Float64Array }|null} [state] - from the previous call;
+ *   null to start
+ * @param {Object} [options] - read on every call
+ * @param {number} [options.learningRate=0.01] - Step size
+ * @param {number} [options.momentum=0.9] - μ
+ * @returns {{ velocity: Float64Array }} the state, to pass to the next call
  */
 export function momentumStep(x, gradient, state = null, options = {}) {
   const lr = options.learningRate ?? 0.01;
@@ -59,13 +63,17 @@ export function momentumStep(x, gradient, state = null, options = {}) {
 }
 
 /**
- * RMSProp: a running mean of squared gradients scales each coordinate's step.
+ * Take one RMSProp step in place: a running mean of squared gradients scales each coordinate's step.
  *
  * @param {number[]|Float64Array} x - moved in place
- * @param {number[]|Float64Array} gradient
- * @param {{ cache: Float64Array }|null} [state]
- * @param {StepOptions & { decay?: number, epsilon?: number }} [options]
- * @returns {{ cache: Float64Array }}
+ * @param {ArrayLike<number>} gradient - same length as x
+ * @param {{ cache: Float64Array }|null} [state] - from the previous call;
+ *   null to start
+ * @param {Object} [options] - read on every call
+ * @param {number} [options.learningRate=0.01] - Step size
+ * @param {number} [options.decay=0.9] - Decay of the running mean
+ * @param {number} [options.epsilon=1e-8] - Added to the denominator
+ * @returns {{ cache: Float64Array }} the state, to pass to the next call
  */
 export function rmspropStep(x, gradient, state = null, options = {}) {
   const lr = options.learningRate ?? 0.01;
@@ -82,15 +90,29 @@ export function rmspropStep(x, gradient, state = null, options = {}) {
 }
 
 /**
- * Adam (Kingma and Ba, 2015): bias-corrected first and second moments. The
- * step count lives in the state, so bias correction is right however many
- * tensors share one options object.
+ * Take one Adam step in place (Kingma and Ba, 2015): bias-corrected first and second moments.
+ *
+ * Keep one state per parameter tensor. The step count lives in the state, so
+ * bias correction is right however many tensors share one options object.
  *
  * @param {number[]|Float64Array} x - moved in place
- * @param {number[]|Float64Array} gradient
- * @param {{ m: Float64Array, v: Float64Array, t: number }|null} [state]
- * @param {StepOptions & { beta1?: number, beta2?: number, epsilon?: number }} [options]
- * @returns {{ m: Float64Array, v: Float64Array, t: number }}
+ * @param {ArrayLike<number>} gradient - same length as x
+ * @param {{ m: Float64Array, v: Float64Array, t: number }|null} [state] - from
+ *   the previous call; null to start
+ * @param {Object} [options] - read on every call
+ * @param {number} [options.learningRate=0.01] - Step size
+ * @param {number} [options.beta1=0.9] - First-moment decay
+ * @param {number} [options.beta2=0.999] - Second-moment decay
+ * @param {number} [options.epsilon=1e-8] - Added to the denominator
+ * @returns {{ m: Float64Array, v: Float64Array, t: number }} the state, to
+ *   pass to the next call
+ * @example
+ * const x = [3, -2];
+ * let state = null;
+ * for (let i = 0; i < 500; i++) {
+ *   state = adamStep(x, [2 * x[0], 2 * x[1]], state, { learningRate: 0.1 });
+ * }
+ * // x ≈ [0, 0]
  */
 export function adamStep(x, gradient, state = null, options = {}) {
   const lr = options.learningRate ?? 0.01;

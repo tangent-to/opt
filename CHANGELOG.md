@@ -24,3 +24,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   built from them and follow the same trajectories as before.
 - Objectives may return `{ value, gradient }`, the form `@tangent.to/grad`'s
   `valueAndGrad` and `compile` return, alongside `{ loss, gradient }`.
+- Type definitions, generated from the JSDoc.
+- `help(name)` returns an export's documentation, for notebooks and coding
+  assistants; `llms.txt` and `llms-full.txt` ship with the package.

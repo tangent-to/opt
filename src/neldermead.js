@@ -17,11 +17,16 @@ import { makeScalarEvaluator } from './evaluate.js';
 /**
  * Minimize a function using the Nelder-Mead downhill simplex method.
  *
- * @param {Function} f - Objective: (x) => number (or (x) => {loss, ...})
- * @param {Array<number>} x0 - Initial parameters
+ * Stops when the simplex's f spread is below `fTol` and its best two
+ * vertices are within `xTol` in every coordinate.
+ *
+ * @param {(x: number[]) => number | {loss: number} | {value: number}} f - Objective;
+ *   a returned gradient is ignored
+ * @param {number[]} x0 - Initial parameters
  * @param {Object} [options]
- * @param {number} [options.maxIter=200*n] - Maximum iterations
+ * @param {number} [options.maxIter=200*n] - Maximum iterations, n = x0.length
  * @param {number} [options.fTol=1e-6] - Convergence tolerance on f spread across the simplex
+ * @param {number} [options.tol] - Alias of `fTol`, read when `fTol` is not given
  * @param {number} [options.xTol=1e-5] - Convergence tolerance on x spread across the simplex
  * @param {number} [options.rho=1] - Reflection coefficient
  * @param {number} [options.chi=2] - Expansion coefficient
@@ -30,7 +35,8 @@ import { makeScalarEvaluator } from './evaluate.js';
  * @param {number} [options.nonZeroDelta=1.05] - Relative perturbation for nonzero x0 entries
  * @param {number} [options.zeroDelta=1e-3] - Absolute perturbation for zero x0 entries
  * @param {boolean} [options.history=false] - Record {x, fx, simplex} per iteration
- * @returns {Object} {x, fx, iterations, fevals, converged, history?}
+ * @returns {{x: number[], fx: number, iterations: number, nfev: number, fevals: number, converged: boolean, success: boolean, history?: Array<{x: number[], fx: number, simplex: number[][]}>}}
+ *   `fevals` is a deprecated alias of `nfev`; `success` equals `converged`
  */
 export function nelderMead(f, x0, options = {}) {
   const n = x0.length;
